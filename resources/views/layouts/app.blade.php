@@ -11,6 +11,11 @@
     <meta property="og:title" content="@yield('title', 'Beranda') | Satu Data Kota Pontianak">
     <meta property="og:description" content="@yield('deskripsi', 'Portal data terbuka Pemerintah Kota Pontianak. Telusuri dataset dari perangkat daerah berdasarkan tema dan tahun.')">
     <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('img/og-satudata.png') }}">
+    <meta property="og:image:alt" content="Satu Data Pontianak, purwarupa portal data terbuka Kota Pontianak">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
     <link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">

@@ -1,59 +1,92 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Satu Data Pontianak (Purwarupa)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Purwarupa pengembangan REST API dan antarmuka portal Satu Data Kota Pontianak menggunakan Laravel 12.
+Dibuat dalam rangka Praktik Kerja Lapangan (PKL) di Dinas Komunikasi dan Informatika Kota Pontianak.
 
-## About Laravel
+Proyek ini terdiri dari dua bagian dalam satu aplikasi Laravel:
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Backend**: REST API yang menyediakan data tema, perangkat daerah (OPD), dan dataset.
+- **Frontend**: antarmuka web (Blade + Bootstrap) yang mengambil data dari REST API tersebut.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Teknologi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Laravel 12 (PHP) dan SQLite
+- Bootstrap 5 dan Bootstrap Icons (file lokal di `public/vendor`)
+- Chart.js 4 (file lokal di `public/vendor/chartjs`)
 
-## Learning Laravel
+## Cara menjalankan
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```bash
+git clone https://github.com/Byakkokaz/magang-satudata-pontianak.git
+cd magang-satudata-pontianak
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Jika file `database/database.sqlite` belum ada, `php artisan migrate` akan menawarkan untuk membuatnya.
 
-## Laravel Sponsors
+Frontend memanggil API lewat HTTP, jadi jalankan **dua server** di dua terminal:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+php artisan serve                # API, port 8000
+php artisan serve --port=8001    # tampilan, port 8001
+```
 
-### Premium Partners
+Buka tampilan di `http://127.0.0.1:8001`.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Alamat API diatur di `config/satudata.php` dan bisa diganti lewat `.env`:
 
-## Contributing
+```
+SATUDATA_API_URL=http://127.0.0.1:8000/api/v1
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Tampilan memakai Bootstrap dan Chart.js lokal, sehingga tidak perlu menjalankan `npm run dev`.
 
-## Code of Conduct
+## Endpoint API
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| GET | `/api/v1/themes` | Daftar tema beserta jumlah dataset |
+| GET | `/api/v1/opds` | Daftar perangkat daerah beserta jumlah dataset |
+| GET | `/api/v1/datasets` | Daftar dataset (dengan pagination) |
+| GET | `/api/v1/datasets/{slug}` | Detail dataset beserta nilainya per wilayah dan tahun |
+| GET | `/api/v1/datasets/{slug}/export/csv` | Unduh nilai dataset dalam format CSV |
 
-## Security Vulnerabilities
+Parameter untuk `/api/v1/datasets`:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Parameter | Keterangan |
+|---|---|
+| `search` | Kata kunci pada judul atau deskripsi |
+| `theme` | Slug tema |
+| `opd` | Slug perangkat daerah |
+| `year` | Tahun rilis |
+| `page` | Nomor halaman |
+| `per_page` | Jumlah data per halaman (1 sampai 100, bawaan 10) |
 
-## License
+## Halaman antarmuka
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Alamat | Halaman |
+|---|---|
+| `/` | Beranda: pencarian, ringkasan, tema, dan daftar dataset |
+| `/dataset` | Daftar dataset dengan pencarian, filter tema dan OPD, serta pagination |
+| `/dataset/{slug}` | Detail dataset: informasi, grafik, tabel, dan unduh CSV |
+| `/perangkat-daerah` | Daftar perangkat daerah |
+| `/visualisasi` | Grafik batang, garis, atau donat dari dataset yang dipilih |
+
+## Struktur yang perlu diketahui
+
+```
+app/Http/Controllers/Api/V1/   controller REST API (backend)
+app/Http/Controllers/          controller halaman web (frontend)
+app/Services/SatuDataApi.php   pengambil data dari REST API untuk frontend
+config/satudata.php            alamat REST API
+resources/views/               tampilan Blade
+public/css, public/js          gaya dan skrip tampilan
+```
+
+## Pembagian tugas
+
+- Backend (REST API): Fajar Saputra
+- Frontend (antarmuka): Muhammad Farraz Akbar
