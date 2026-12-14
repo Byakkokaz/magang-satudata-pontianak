@@ -1,0 +1,76 @@
+/* Warna utama: biru kehijauan seperti air Sungai Kapuas */
+:root {
+    --bs-primary: #1f6f78;
+    --bs-primary-rgb: 31, 111, 120;
+    --bs-link-color: #1f6f78;
+    --bs-link-color-rgb: 31, 111, 120;
+    --bs-link-hover-color: #12343b;
+    --bs-link-hover-color-rgb: 18, 52, 59;
+    --warna-gelap: #12343b;
+    --warna-aksen: #e0a526;
+}
+
+.btn-primary {
+    --bs-btn-bg: #1f6f78;
+    --bs-btn-border-color: #1f6f78;
+    --bs-btn-hover-bg: #12343b;
+    --bs-btn-hover-border-color: #12343b;
+    --bs-btn-active-bg: #12343b;
+    --bs-btn-active-border-color: #12343b;
+    --bs-btn-focus-shadow-rgb: 31, 111, 120;
+}
+
+.btn-aksen {
+    --bs-btn-color: #12343b;
+    --bs-btn-bg: #e0a526;
+    --bs-btn-border-color: #e0a526;
+    --bs-btn-hover-color: #12343b;
+    --bs-btn-hover-bg: #c98f14;
+    --bs-btn-hover-border-color: #c98f14;
+    --bs-btn-active-color: #12343b;
+    --bs-btn-active-bg: #c98f14;
+    --bs-btn-active-border-color: #c98f14;
+}
+
+/* Navbar: menu yang sedang dibuka diberi garis di bawahnya */
+.navbar .nav-link {
+    border-bottom: 3px solid transparent;
+}
+.navbar .nav-link.active {
+    border-bottom-color: var(--warna-aksen);
+    font-weight: 600;
+}
+
+/* Bagian atas beranda */
+.hero {
+    background-color: var(--warna-gelap);
+    color: #fff;
+}
+.hero .teks-pendukung {
+    color: #c9dadd;
+}
+
+/* Daftar dataset dan tema */
+.item-dataset {
+    border-left: 4px solid transparent;
+}
+.item-dataset:hover {
+    border-left-color: var(--warna-aksen);
+    background-color: #f4f7f7;
+}
+
+/* Link "lewati ke konten" untuk pengguna keyboard */
+.lewati-konten {
+    position: absolute;
+    left: -9999px;
+}
+.lewati-konten:focus {
+    left: 1rem;
+    top: 1rem;
+    z-index: 2000;
+}
+
+/* Judul dataset memakai warna teks biasa, bukan abu-abu bawaan list-group */
+.list-group-item-action.item-dataset {
+    --bs-list-group-action-color: var(--bs-body-color);
+}
