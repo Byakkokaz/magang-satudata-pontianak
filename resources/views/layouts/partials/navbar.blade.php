@@ -17,15 +17,17 @@
                     <a class="nav-link {{ request()->routeIs('beranda') ? 'active' : '' }}"
                        href="{{ route('beranda') }}">Beranda</a>
                 </li>
-                {{-- Route halaman di bawah ini dibuat di tahap berikutnya --}}
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Dataset</a>
+                    <a class="nav-link {{ request()->routeIs('dataset.*') ? 'active' : '' }}"
+                       href="{{ route('dataset.index') }}">Dataset</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Perangkat Daerah</a>
+                    <a class="nav-link {{ request()->routeIs('opd.*') ? 'active' : '' }}"
+                       href="{{ route('opd.index') }}">Perangkat Daerah</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Visualisasi</a>
+                    <a class="nav-link {{ request()->routeIs('visualisasi') ? 'active' : '' }}"
+                       href="{{ route('visualisasi') }}">Visualisasi</a>
                 </li>
             </ul>
         </div>

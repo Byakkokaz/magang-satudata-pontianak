@@ -15,6 +15,17 @@
     <link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
     <link href="{{ asset('css/satudata.css') }}" rel="stylesheet">
+
+    <script>
+        // "js" dipakai CSS untuk tahu bahwa animasi scroll boleh dijalankan
+        document.documentElement.classList.add('js');
+        window.addEventListener('load', function () {
+            // kalau satudata.js gagal dimuat, elemen jangan dibiarkan tersembunyi
+            if (!window.satudataSiap) {
+                document.documentElement.classList.remove('js');
+            }
+        });
+    </script>
     @stack('styles')
 </head>
 <body class="bg-white">
@@ -30,6 +41,7 @@
     @include('layouts.partials.footer')
 
     <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('js/satudata.js') }}"></script>
     @stack('scripts')
 </body>
 </html>

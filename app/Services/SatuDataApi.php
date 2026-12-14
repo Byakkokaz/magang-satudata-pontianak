@@ -25,4 +25,34 @@ class SatuDataApi
 
         return $respons->json();
     }
+
+    // API mengirim satu baris untuk setiap wilayah dan tahun.
+    // Di sini diubah jadi tabel (baris = wilayah, kolom = tahun) dan data untuk grafik.
+    public function susunNilai(array $nilai): array
+    {
+        $tahun = collect($nilai)->pluck('year')->unique()->sort()->values()->all();
+
+        $baris = [];
+        foreach ($nilai as $n) {
+            $baris[$n['label']][$n['year']] = $n['value'];
+        }
+
+        $grafik = [
+            'labels' => array_keys($baris),
+            'datasets' => [],
+        ];
+        foreach ($tahun as $th) {
+            $data = [];
+            foreach ($baris as $tahunWilayah) {
+                $data[] = $tahunWilayah[$th] ?? null;
+            }
+            $grafik['datasets'][] = ['label' => (string) $th, 'data' => $data];
+        }
+
+        return [
+            'tahun' => $tahun,
+            'baris' => $baris,
+            'grafik' => $grafik,
+        ];
+    }
 }

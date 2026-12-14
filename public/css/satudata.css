@@ -32,31 +32,32 @@
     --bs-btn-active-border-color: #c98f14;
 }
 
-/* Navbar: menu yang sedang dibuka diberi garis di bawahnya */
-.navbar .nav-link {
-    border-bottom: 3px solid transparent;
-}
-.navbar .nav-link.active {
-    border-bottom-color: var(--warna-aksen);
-    font-weight: 600;
-}
-
-/* Bagian atas beranda */
-.hero {
-    background-color: var(--warna-gelap);
-    color: #fff;
-}
-.hero .teks-pendukung {
-    color: #c9dadd;
+/* Tombol outline (pilihan jenis grafik) memakai warna utama situs */
+.btn-outline-primary {
+    --bs-btn-color: #1f6f78;
+    --bs-btn-border-color: #1f6f78;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #1f6f78;
+    --bs-btn-hover-border-color: #1f6f78;
+    --bs-btn-focus-shadow-rgb: 31, 111, 120;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #1f6f78;
+    --bs-btn-active-border-color: #1f6f78;
 }
 
-/* Daftar dataset dan tema */
-.item-dataset {
-    border-left: 4px solid transparent;
+/* Form dan pagination memakai warna utama situs, bukan biru bawaan Bootstrap */
+.form-control:focus,
+.form-select:focus {
+    border-color: #1f6f78;
+    box-shadow: 0 0 0 .25rem rgba(31, 111, 120, .25);
 }
-.item-dataset:hover {
-    border-left-color: var(--warna-aksen);
-    background-color: #f4f7f7;
+.pagination {
+    --bs-pagination-color: #1f6f78;
+    --bs-pagination-hover-color: #12343b;
+    --bs-pagination-focus-color: #12343b;
+    --bs-pagination-active-bg: #1f6f78;
+    --bs-pagination-active-border-color: #1f6f78;
+    --bs-pagination-focus-box-shadow: 0 0 0 .25rem rgba(31, 111, 120, .25);
 }
 
 /* Link "lewati ke konten" untuk pengguna keyboard */
@@ -70,7 +71,155 @@
     z-index: 2000;
 }
 
-/* Judul dataset memakai warna teks biasa, bukan abu-abu bawaan list-group */
+/* =========================================================
+   ANIMASI
+   ========================================================= */
+
+/* Gerakan dasar: naik sambil muncul */
+@keyframes naik {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes dariKanan {
+    from { opacity: 0; transform: translateX(24px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* .masuk = muncul saat halaman dibuka, bergiliran sesuai --urutan */
+.masuk {
+    animation: naik .6s cubic-bezier(.2, .7, .2, 1) backwards;
+    animation-delay: calc(var(--tunda, 0ms) + min(var(--urutan, 0), 8) * 70ms);
+}
+.masuk-kanan {
+    animation: dariKanan .7s cubic-bezier(.2, .7, .2, 1) backwards;
+    animation-delay: calc(var(--tunda, 0ms) + var(--urutan, 0) * 70ms);
+}
+
+/* .reveal = muncul saat di-scroll sampai terlihat (kelas "tampil" ditambah oleh JavaScript) */
+.js .reveal:not(.tampil) {
+    opacity: 0;
+}
+.reveal.tampil {
+    animation: naik .6s cubic-bezier(.2, .7, .2, 1) backwards;
+    animation-delay: calc(min(var(--urutan, 0), 8) * 80ms);
+}
+
+/* Navbar: garis di bawah menu menyapu dari kiri, bayangan muncul saat di-scroll */
+.navbar {
+    transition: box-shadow .25s ease;
+}
+.navbar.berbayang {
+    box-shadow: 0 .25rem .75rem rgba(18, 52, 59, .12);
+}
+.navbar .nav-link {
+    position: relative;
+}
+.navbar .nav-link::after {
+    content: "";
+    position: absolute;
+    left: .5rem;
+    right: .5rem;
+    bottom: 0;
+    height: 3px;
+    background-color: var(--warna-aksen);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .25s ease;
+}
+.navbar .nav-link:hover::after,
+.navbar .nav-link.active::after {
+    transform: scaleX(1);
+}
+.navbar .nav-link.active {
+    font-weight: 600;
+}
+
+/* Bagian atas beranda dengan gelombang Sungai Kapuas */
+.hero {
+    background-color: var(--warna-gelap);
+    color: #fff;
+    padding-bottom: 4.5rem;
+}
+.hero .teks-pendukung {
+    color: #c9dadd;
+}
+.gelombang {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 70px;
+    overflow: hidden;
+    pointer-events: none;
+}
+.gelombang svg {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 200%;
+    height: 100%;
+}
+.gelombang-belakang {
+    fill: rgba(255, 255, 255, .28);
+    animation: geser 26s linear infinite;
+}
+.gelombang-depan {
+    fill: #fff;
+    animation: geser 16s linear infinite reverse;
+}
+@keyframes geser {
+    to { transform: translateX(-50%); }
+}
+
+/* Tombol cari sedikit naik saat disorot */
+.btn-aksen {
+    transition: transform .15s ease, background-color .15s ease;
+}
+.btn-aksen:hover {
+    transform: translateY(-1px);
+}
+.btn-aksen:active {
+    transform: none;
+}
+
+/* Kartu tema: naik, bayangan muncul, ikon berputar sedikit */
+.kartu-tema {
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.kartu-tema:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 .5rem 1rem rgba(18, 52, 59, .12);
+    border-color: #1f6f78 !important;
+}
+.kartu-tema i {
+    display: inline-block;
+    transition: transform .25s ease;
+}
+.kartu-tema:hover i {
+    transform: scale(1.15) rotate(-6deg);
+}
+
+/* Daftar dataset: garis aksen di kiri dan item bergeser sedikit saat disorot */
+.item-dataset {
+    border-left: 4px solid transparent;
+    transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.item-dataset:hover {
+    border-left-color: var(--warna-aksen);
+    background-color: #f4f7f7;
+    transform: translateX(4px);
+}
 .list-group-item-action.item-dataset {
     --bs-list-group-action-color: var(--bs-body-color);
+}
+
+/* Pengguna yang memilih "kurangi gerakan" tidak melihat animasi */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    .js .reveal:not(.tampil) {
+        opacity: 1;
+    }
 }
