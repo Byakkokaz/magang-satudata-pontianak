@@ -2,43 +2,36 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\SatuDataApi;
+
 class BerandaController extends Controller
 {
-    public function index()
+    public function index(SatuDataApi $api)
     {
-        // Data sementara (dummy) untuk membangun tampilan.
-        // Nanti bagian ini diganti dengan data dari REST API: /api/v1/themes, /api/v1/opds, /api/v1/datasets
-        $tema = [
-            ['nama' => 'Kesehatan', 'ikon' => 'bi-heart-pulse', 'jumlah' => 1],
-            ['nama' => 'Pendidikan', 'ikon' => 'bi-mortarboard', 'jumlah' => 1],
-        ];
+        $tema = $api->ambil('/themes');
+        $opd = $api->ambil('/opds');
+        $dataset = $api->ambil('/datasets');
 
-        $opd = [
-            'Dinas Kesehatan',
-            'Dinas Pendidikan dan Kebudayaan',
-        ];
+        // kalau salah satu gagal diambil, tampilkan pesan di halaman
+        $apiGagal = $tema === null || $opd === null || $dataset === null;
 
-        $dataset = [
-            [
-                'judul' => 'Jumlah Sarana Kesehatan di Kota Pontianak',
-                'opd' => 'Dinas Kesehatan',
-                'tema' => 'Kesehatan',
-                'tahun' => 2025,
-            ],
-            [
-                'judul' => 'Jumlah Tenaga Pendidik di Kota Pontianak Berdasarkan Tingkat Pendidikan dan Status Pegawai',
-                'opd' => 'Dinas Pendidikan dan Kebudayaan',
-                'tema' => 'Pendidikan',
-                'tahun' => 2025,
-            ],
+        // API belum mengirim ikon tema (nilainya null), jadi ikon dipilih di sini
+        $ikonTema = [
+            'kesehatan' => 'bi-heart-pulse',
+            'pendidikan' => 'bi-mortarboard',
+            'kependudukan' => 'bi-people',
+            'infrastruktur-lingkungan' => 'bi-buildings',
+            'ekonomi-umkm' => 'bi-shop',
         ];
 
         return view('beranda', [
-            'tema' => $tema,
-            'dataset' => $dataset,
-            'jumlahDataset' => count($dataset),
-            'jumlahOpd' => count($opd),
-            'jumlahTema' => count($tema),
+            'apiGagal' => $apiGagal,
+            'ikonTema' => $ikonTema,
+            'tema' => $tema['data'] ?? [],
+            'dataset' => array_slice($dataset['data'] ?? [], 0, 6),
+            'jumlahDataset' => $dataset['meta']['total'] ?? 0,
+            'jumlahOpd' => count($opd['data'] ?? []),
+            'jumlahTema' => count($tema['data'] ?? []),
         ]);
     }
 }

@@ -18,7 +18,7 @@
                     <label for="kataKunci" class="visually-hidden">Kata kunci dataset</label>
                     <div class="input-group input-group-lg">
                         <input type="search" name="q" id="kataKunci" class="form-control"
-                               placeholder="Contoh: sarana kesehatan">
+                               placeholder="Contoh: jumlah penduduk">
                         <button type="submit" class="btn btn-aksen">
                             <i class="bi bi-search me-1"></i> Cari
                         </button>
@@ -27,6 +27,15 @@
             </div>
         </div>
     </section>
+
+    @if ($apiGagal)
+        <div class="container pt-4">
+            <div class="alert alert-warning mb-0" role="alert">
+                Data belum bisa diambil dari API. Pastikan server API sudah dijalankan
+                di {{ config('satudata.api_url') }}.
+            </div>
+        </div>
+    @endif
 
     {{-- Ringkasan jumlah data --}}
     <section class="border-bottom">
@@ -57,10 +66,10 @@
                 @foreach ($tema as $t)
                     <div class="col-sm-6 col-lg-4">
                         <a href="#" class="d-flex align-items-center gap-3 p-3 border rounded text-decoration-none item-dataset">
-                            <i class="bi {{ $t['ikon'] }} fs-3 text-primary"></i>
+                            <i class="bi {{ $ikonTema[$t['slug']] ?? 'bi-folder' }} fs-3 text-primary"></i>
                             <span>
-                                <span class="d-block fw-semibold text-body">{{ $t['nama'] }}</span>
-                                <span class="small text-body-secondary">{{ $t['jumlah'] }} dataset</span>
+                                <span class="d-block fw-semibold text-body">{{ $t['name'] }}</span>
+                                <span class="small text-body-secondary">{{ $t['datasets_count'] }} dataset</span>
                             </span>
                         </a>
                     </div>
@@ -68,19 +77,19 @@
             </div>
         </section>
 
-        {{-- Dataset terbaru --}}
+        {{-- Daftar dataset --}}
         <section class="pt-5">
             <div class="d-flex justify-content-between align-items-end mb-3">
-                <h2 class="h4 mb-0">Dataset terbaru</h2>
+                <h2 class="h4 mb-0">Daftar dataset</h2>
                 <a href="#">Lihat semua dataset</a>
             </div>
 
             <div class="list-group">
                 @foreach ($dataset as $d)
                     <a href="#" class="list-group-item list-group-item-action item-dataset py-3">
-                        <span class="d-block fw-semibold">{{ $d['judul'] }}</span>
+                        <span class="d-block fw-semibold">{{ $d['title'] }}</span>
                         <span class="small text-body-secondary">
-                            {{ $d['opd'] }} &middot; {{ $d['tema'] }} &middot; {{ $d['tahun'] }}
+                            {{ $d['opd']['name'] }} &middot; {{ $d['theme']['name'] }} &middot; {{ $d['release_year'] }}
                         </span>
                     </a>
                 @endforeach
