@@ -1,59 +1,169 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Backend REST API — Portal Satu Data Kota Pontianak
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Backend layanan web RESTful API untuk **Portal Satu Data Kota Pontianak** yang dibangun menggunakan **Laravel 12** dan **Laravel Sanctum**. Proyek ini menyediakan katalog dataset statistik sektoral per tema dan Organisasi Perangkat Daerah (OPD), rincian data multi-tahun per kecamatan, ekspor CSV, serta endpoint autentikasi dan unggah dataset baru (baik melalui input JSON maupun impor file CSV).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Prasyarat
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP `>= 8.2` (dengan ekstensi `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`)
+- Composer
+- MySQL / MariaDB
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Panduan Instalasi & Menjalankan Proyek
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+1. **Instal dependensi PHP**
+   ```bash
+   composer install
+   ```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+2. **Salin berkas konfigurasi environment**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-## Laravel Sponsors
+3. **Sesuaikan variabel pada `.env`**
+   Atur koneksi database MySQL, kredensial akun administrator seeder, serta origin CORS yang diizinkan:
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=db_satudata_ptk
+   DB_USERNAME=root
+   DB_PASSWORD=
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+   ADMIN_EMAIL=admin@pontianak.go.id
+   ADMIN_PASSWORD=isi_kata_sandi_aman
 
-### Premium Partners
+   CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000
+   ```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+4. **Jalankan migrasi dan seeder**
+   ```bash
+   php artisan migrate --seed
+   ```
+   > **Catatan:** Data dataset yang dihasilkan oleh `CsvDatasetSeeder` bertanda `[Contoh]` merupakan data simulasi untuk keperluan pengembangan dan pengujian, bukan data resmi Pemerintah Kota Pontianak.
 
-## Contributing
+5. **Jalankan server pengembangan**
+   ```bash
+   php artisan serve
+   ```
+   API akan tersedia di `http://127.0.0.1:8000/api/v1`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## Menjalankan Pengujian Otomatis
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Pengujian otomatis menggunakan PHPUnit dengan trait `RefreshDatabase`. Konfigurasi database pengujian diatur di `phpunit.xml` menggunakan koneksi MySQL terpisah (`db_satudata_ptk_test`) agar database utama tidak terhapus saat pengujian berjalan.
 
-## Security Vulnerabilities
+Pastikan database `db_satudata_ptk_test` sudah dibuat di MySQL, lalu jalankan:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan test
+```
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Daftar Endpoint API v1
+
+Base URL: `/api/v1` (dilindungi rate limiter `api` sebanyak 60 permintaan/menit; endpoint login dilindungi rate limiter `login` sebanyak 5 percobaan/menit).
+
+| Metode | Endpoint | Autentikasi | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/v1/auth/login` | Publik | Autentikasi admin dan menghasilkan Bearer Token Sanctum |
+| `POST` | `/api/v1/auth/logout` | Bearer Token | Mencabut token akses yang sedang digunakan |
+| `GET` | `/api/v1/themes` | Publik | Daftar tema beserta jumlah dataset (`datasets_count`) |
+| `GET` | `/api/v1/opds` | Publik | Daftar OPD beserta jumlah dataset (`datasets_count`) |
+| `GET` | `/api/v1/datasets` | Publik | Daftar dataset dengan filter `search`, `theme`, `opd`, `year`, dan `per_page` |
+| `GET` | `/api/v1/datasets/template/csv` | Publik | Unduh file template CSV (`template-dataset.csv`) |
+| `GET` | `/api/v1/datasets/{slug}` | Publik | Detail dataset beserta rincian nilai statistik (`values`) |
+| `GET` | `/api/v1/datasets/{slug}/export/csv` | Publik | Ekspor rincian nilai dataset ke format CSV (`{slug}.csv`) |
+| `POST` | `/api/v1/datasets` | Bearer Token | Tambah dataset baru (input manual JSON atau unggah file CSV) |
+
+---
+
+## Contoh Payload Request
+
+### 1. Login (`POST /api/v1/auth/login`)
+
+**Headers:**
+```http
+Content-Type: application/json
+Accept: application/json
+```
+
+**Body (JSON):**
+```json
+{
+  "email": "admin@pontianak.go.id",
+  "password": "isi_kata_sandi_aman"
+}
+```
+
+Gunakan nilai `access_token` dari respons pada header `Authorization: Bearer <access_token>` untuk mengakses endpoint terproteksi.
+
+---
+
+### 2. Tambah Dataset — Mode Input Manual JSON (`POST /api/v1/datasets`)
+
+**Headers:**
+```http
+Authorization: Bearer <access_token>
+Content-Type: application/json
+Accept: application/json
+```
+
+**Body (JSON):**
+```json
+{
+  "theme_id": 1,
+  "opd_id": 1,
+  "title": "Jumlah Puskesmas Menurut Kecamatan",
+  "description": "Rekapitulasi jumlah fasilitas kesehatan tingkat pertama di Kota Pontianak.",
+  "unit": "Unit",
+  "data_custodian": "Diskominfo Kota Pontianak",
+  "update_frequency": "Tahunan",
+  "coverage": "Kota Pontianak",
+  "release_year": 2025,
+  "values": [
+    {
+      "label": "Pontianak Kota",
+      "year": 2025,
+      "value": 7
+    },
+    {
+      "label": "Pontianak Barat",
+      "year": 2025,
+      "value": 8
+    }
+  ]
+}
+```
+
+---
+
+### 3. Tambah Dataset — Mode Impor File CSV (`POST /api/v1/datasets`)
+
+**Headers:**
+```http
+Authorization: Bearer <access_token>
+Accept: application/json
+```
+
+**Body (`multipart/form-data`):**
+- `theme_id`: `1`
+- `opd_id`: `1`
+- `title`: `Jumlah Puskesmas Menurut Kecamatan`
+- `description`: `Rekapitulasi jumlah fasilitas kesehatan tingkat pertama.` *(opsional)*
+- `unit`: `Unit`
+- `release_year`: `2025`
+- `file`: berkas `.csv` (maks. 2 MB) dengan format kolom `label,tahun,nilai`:
+
+```csv
+label,tahun,nilai
+Pontianak Kota,2025,7
+Pontianak Barat,2025,8
+```
